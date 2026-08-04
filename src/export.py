@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from .csv_utils import write_csv, write_xlsx
+from .csv_utils import write_csv
 from .models import LeadCandidate
 
 
@@ -47,7 +47,9 @@ CSV_FIELDS = [
 
 
 def export_leads(leads: list[LeadCandidate], config: dict) -> tuple[Path, Path, Path]:
+    from .csv_utils import write_xlsx_sheets
     from .dedupe import dedupe_leads
+    from .google_sheets import DEFAULT_INDUSTRY_TABS, group_rows_by_industry, industry_tab_name
 
     out_cfg = config.get("output", {})
     csv_path = Path(out_cfg.get("csv", "output/icp_leads_pending_verification.csv"))
@@ -75,7 +77,18 @@ def export_leads(leads: list[LeadCandidate], config: dict) -> tuple[Path, Path, 
     with json_path.open("w", encoding="utf-8") as f:
         json.dump(rows, f, indent=2, ensure_ascii=False)
 
-    write_xlsx(xlsx_path, rows, CSV_FIELDS, sheet_name="ICP Leads")
+    # Local Excel: one tab per industry (+ All ICP Leads overview)
+    sheets = group_rows_by_industry(rows, config)
+    for key, label in DEFAULT_INDUSTRY_TABS.items():
+        tab = industry_tab_name(
+            {"industry": key, "industry_label": label}, config
+        )
+        sheets.setdefault(tab, [])
+    # Combined overview first in workbook order
+    ordered = {"All ICP Leads": rows}
+    for name in sorted(sheets.keys()):
+        ordered[name] = sheets[name]
+    write_xlsx_sheets(xlsx_path, ordered, CSV_FIELDS)
 
     if not template_path.exists():
         write_csv(template_path, [], CSV_FIELDS)

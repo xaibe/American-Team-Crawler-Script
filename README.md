@@ -181,7 +181,21 @@ python scripts/sync_to_google_sheets.py
 # or after a crawl without --no-sync-sheets
 ```
 
-`merge` mode keeps team columns: `keep_in_icp`, `verified_by`, `verified_at`, `notes`.
+`merge` mode keeps team columns: `keep_in_icp`, `verified_by`, `verified_at`, `notes`, and `review_*`.
+
+**Tabs:** by default sync writes **one sheet tab per industry** plus a combined overview:
+
+| Tab | Contents |
+|---|---|
+| Healthcare | Healthcare leads |
+| Logistics | Logistics & transportation |
+| Manufacturing | Manufacturing |
+| Professional Services | Professional services |
+| Education | Education |
+| All ICP Leads | Combined unique set |
+| Sync Status | Last sync time + per-tab counts |
+
+Turn off the combined tab with `write_combined_tab: false`, or use a single tab with `split_by_industry: false`.
 
 ---
 

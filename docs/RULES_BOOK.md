@@ -133,7 +133,7 @@ Reject hits matching patterns such as: list of, top/best N, companies in, email 
 | One row per company | Dedupe by **domain**, else normalized **company name** |
 | Across sources | Web + jobs + news + bids + tech + LinkedIn + new_biz merge into one account |
 | Conflicts | Keep the stronger row; merge decision-maker fields when useful |
-| Re-sync to Google Sheet | Upsert by domain/name; **preserve** team columns: `keep_in_icp`, `verified_by`, `verified_at`, `notes` |
+| Re-sync to Google Sheet | Upsert by domain/name; **preserve** team columns: `keep_in_icp`, `verified_by`, `verified_at`, `notes`, `review_*`. One **tab per industry** (+ optional All ICP Leads) |
 
 ---
 
@@ -297,8 +297,11 @@ Approximate fit score (higher = better candidate for review):
 
 | Rule | Detail |
 |---|---|
-| One master queue | Shared Google Sheet is the team review surface |
-| Sync mode | **Merge** (default): update company data; keep verification columns |
+| One workbook | Shared Google Spreadsheet is the team review surface |
+| Tabs by industry | Healthcare · Logistics · Manufacturing · Professional Services · Education |
+| Combined tab | Optional `All ICP Leads` overview (`write_combined_tab`) |
+| Sync Status | Last sync time + row counts per tab |
+| Sync mode | **Merge** (default): update company data; keep verification / review columns |
 | Do not use | `replace` mode unless intentionally wiping human work |
 | Local files | CSV / XLSX remain backups; sheet is for collaboration |
 

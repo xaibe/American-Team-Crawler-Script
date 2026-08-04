@@ -324,7 +324,7 @@ def main() -> int:
             sync_lead_candidates(sheet_leads, config, dry_run=False)
 
         table = Table(
-            title=f"Top ICP candidates ({len(scored)} local / {len(sheet_leads)} sheet)"
+            title=f"Top ICP candidates ({len(scored)} ready for local review)"
         )
         table.add_column("Score", justify="right")
         table.add_column("Company")
@@ -341,17 +341,26 @@ def main() -> int:
             )
         console.print(table)
 
+        xlsx_path = csv_path.with_suffix(".xlsx")
         console.print(
-            f"\n[green]Exported verification queue:[/green]\n"
-            f"  CSV:  {csv_path}\n  JSON: {json_path}\n"
+            f"\n[green]Exported verification queue (local):[/green]\n"
+            f"  Excel: {xlsx_path}\n"
+            f"  CSV:   {csv_path}\n"
+            f"  JSON:  {json_path}\n"
             f"  Hits checkpoint: {store.hits_path}\n"
             f"  Leads checkpoint: {store.leads_path}"
         )
-        console.print(
-            f"\n[cyan]Next step:[/cyan] Review the shared Google Sheet "
-            f"(or local CSV), set keep_in_icp=yes/no — "
-            f"verified rows stay when we re-sync."
-        )
+        if should_sync:
+            console.print(
+                "\n[cyan]Next step:[/cyan] Review the Google Sheet, "
+                "set keep_in_icp=yes/no."
+            )
+        else:
+            console.print(
+                "\n[cyan]Next step:[/cyan] Open the Excel file, review rows, "
+                "set keep_in_icp=yes/no and fill review_* columns. "
+                "(Google Sheets sync is off.)"
+            )
         return 0
     except KeyboardInterrupt:
         store.mark_failed("interrupted by user")

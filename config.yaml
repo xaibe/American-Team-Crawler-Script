@@ -309,14 +309,25 @@ output:
 # download JSON key to secrets/google_service_account.json, then share the
 # spreadsheet with that service-account email (Editor).
 google_sheets:
-  # Set true after adding secrets/google_service_account.json and sharing the sheet
+  # TEMPORARILY OFF — work with local output/*.xlsx / *.csv for now.
+  # Re-enable (true) later when service-account JSON is ready.
   enabled: false
   spreadsheet_id: "1_tSxjhUXxKCgkn2JBceGNXMh_CyRy6KOfmVNRSPjprI"
-  worksheet: "ICP Leads"
+  # One tab per industry (Healthcare, Logistics, …) + optional combined tab
+  split_by_industry: true
+  write_combined_tab: false
+  worksheet: "All ICP Leads"
   status_worksheet: "Sync Status"
   credentials_json: secrets/google_service_account.json
-  # merge = upsert companies, keep team's keep_in_icp / verified_* / notes
-  # replace = wipe sheet and rewrite (destroys manual review columns)
+  # Optional overrides for tab titles (defaults come from industries_detail labels)
+  industry_tabs:
+    healthcare: Healthcare
+    logistics: Logistics
+    manufacturing: Manufacturing
+    professional_services: Professional Services
+    education: Education
+  # merge = upsert companies, keep team's keep_in_icp / verified_* / notes / review_*
+  # replace = wipe each tab and rewrite (destroys manual review columns)
   mode: merge
 
 # LinkedIn integration (Sales Nav CSV recommended; live scrape optional)

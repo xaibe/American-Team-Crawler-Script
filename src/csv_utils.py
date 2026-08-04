@@ -68,19 +68,16 @@ def write_xlsx(
     Write .xlsx with wrap-text + expanded column widths so long text
     stays visible inside its cell instead of overlapping neighbors.
     """
-    try:
-        from openpyxl import Workbook
-        from openpyxl.styles import Alignment, Font
-        from openpyxl.utils import get_column_letter
-    except ImportError:
-        return None
+    return write_xlsx_sheets(
+        path,
+        {sheet_name: list(rows)},
+        fieldnames,
+    )
 
-    path.parent.mkdir(parents=True, exist_ok=True)
-    clean_rows = [sanitize_row(r, fieldnames) for r in rows]
 
-    wb = Workbook()
-    ws = wb.active
-    ws.title = sheet_name[:31]
+def _style_worksheet(ws, clean_rows: list[dict[str, str]], fieldnames: Sequence[str]) -> None:
+    from openpyxl.styles import Alignment, Font
+    from openpyxl.utils import get_column_letter
 
     header_font = Font(bold=True)
     header_align = Alignment(wrap_text=True, vertical="center", horizontal="center")
@@ -96,27 +93,68 @@ def write_xlsx(
             cell = ws.cell(row=r_idx, column=c_idx, value=row.get(name, ""))
             cell.alignment = cell_align
 
-    # Expand each column to fit content (capped so the sheet stays usable)
     for col, name in enumerate(fieldnames, start=1):
         max_len = len(str(name))
         for row in clean_rows:
             val = row.get(name, "")
-            # For wrapped long text, width based on a reasonable line length
             sample = val if len(val) < 60 else val[:60]
             max_len = max(max_len, len(sample))
-        # description / snippet get a wider default
-        if name in {"description", "snippet", "notes", "likely_projects"}:
+        if name in {"description", "snippet", "notes", "likely_projects", "qa_flags"}:
             width = min(max(max_len + 2, 40), 60)
-        elif name in {"website", "source_url", "decision_maker_profile_url", "linkedin_company_url"}:
+        elif name in {
+            "website",
+            "source_url",
+            "decision_maker_profile_url",
+            "linkedin_company_url",
+        }:
             width = min(max(max_len + 2, 28), 45)
         else:
             width = min(max(max_len + 2, 12), 35)
         ws.column_dimensions[get_column_letter(col)].width = width
 
     ws.freeze_panes = "A2"
-    ws.auto_filter.ref = ws.dimensions
-    # Comfortable row height for wrapped header
+    if clean_rows:
+        ws.auto_filter.ref = ws.dimensions
     ws.row_dimensions[1].height = 30
+
+
+def write_xlsx_sheets(
+    path: Path,
+    sheets: dict[str, Iterable[dict[str, Any]]],
+    fieldnames: Sequence[str],
+) -> Path | None:
+    """
+    Write one Excel workbook with multiple tabs (e.g. per industry).
+    Sheet titles are truncated to Excel's 31-character limit.
+    """
+    try:
+        from openpyxl import Workbook
+    except ImportError:
+        return None
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    wb = Workbook()
+    # Remove default sheet; recreate from our map
+    default = wb.active
+    wb.remove(default)
+
+    used_titles: set[str] = set()
+    for raw_name, rows in sheets.items():
+        title = (raw_name or "Sheet")[:31]
+        base = title
+        n = 2
+        while title in used_titles:
+            suffix = f"_{n}"
+            title = (base[: 31 - len(suffix)] + suffix)[:31]
+            n += 1
+        used_titles.add(title)
+        ws = wb.create_sheet(title=title)
+        clean_rows = [sanitize_row(r, fieldnames) for r in rows]
+        _style_worksheet(ws, clean_rows, fieldnames)
+
+    if not wb.sheetnames:
+        ws = wb.create_sheet("ICP Leads")
+        _style_worksheet(ws, [], fieldnames)
 
     wb.save(path)
     return path
