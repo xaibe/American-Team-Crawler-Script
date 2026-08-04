@@ -1,0 +1,39 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Secrets & local env
+.env
+*.li_at*
+secrets/*.json
+!secrets/.gitkeep
+
+# Crawl outputs (may contain PII / lead data)
+output/*
+!output/.gitkeep
+
+# Local LinkedIn imports (keep only examples / headers in repo)
+data/linkedin_from_scraper.csv
+data/*_export_real.csv
+
+# Heavy / unrelated helper apps — not part of this crawler package
+Linkedin Scrapper Help/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Temp / format tests
+output/_format_test.*
+docs/~$*
+
+docs/American_Team_LLC_SDR_Pipeline_Team_Guide.pptx

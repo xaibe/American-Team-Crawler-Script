@@ -1,0 +1,402 @@
+﻿# American Team LLC â€” ICP Lead Crawler
+# Based on SDR Playbook for Finding Private-Sector IT Projects
+
+icp:
+  # primary = NJ & NY only (default). expand = add PA/CT/MA after primary is exhausted.
+  geo_phase: primary
+  locations_primary:
+    - New Jersey
+    - New York
+  locations_expand:
+    - Pennsylvania
+    - Connecticut
+    - Massachusetts
+  states_primary:
+    - NJ
+    - NY
+  states_expand:
+    - PA
+    - CT
+    - MA
+  # Legacy combined lists (kept for reference / expand mode helpers)
+  locations:
+    - New Jersey
+    - New York
+    - Pennsylvania
+    - Connecticut
+    - Massachusetts
+  states_abbrev:
+    - NJ
+    - NY
+    - PA
+    - CT
+    - MA
+  industries:
+    - healthcare
+    - logistics
+    - manufacturing
+    - professional_services
+    - education
+  employee_min: 50
+  employee_max: 1000
+  # Soft target — crawler scores fit; humans verify size
+  prefer_mid_market: true
+  private_sector_only: true
+
+# Search queries used to discover company websites
+search:
+  delay_between_queries_sec: 60
+  max_results_per_query: 25
+  max_queries_per_industry: 8
+  # Extra phrases appended to industry + location searches
+  intent_phrases:
+    - "company official website"
+    - "mid-sized company headquarters"
+    - "\"about us\" headquarters"
+    - "\"contact us\" New Jersey OR \"New York\""
+  # Appended to every query to reduce directory/list/gov/blog/dummy noise
+  negative_keywords: >-
+    -directory -"list of" -jobs -hiring -linkedin -yelp -zoominfo
+    -gov -government -blog -blogspot -"dummy" -"coming soon"
+    -"under construction" -"domain for sale" -wikipedia -reddit -quora
+
+# Automated validity checks (flags shown in export; severe flags lower score)
+quality:
+  enabled: true
+  stale_copyright_year_max_age: 5
+  drop_severe: false
+  severe_flags:
+    - page_http_error
+    - parked_or_dummy_site
+    - government_domain
+    - suspicious_domain
+  # Human review checklist columns (fill yes/no on the shared sheet)
+  review_questions:
+    - Does this information relate to the target company?
+    - Is the location correct (NJ/NY first)?
+    - Is the information recent enough to be actionable?
+    - Does it indicate a genuine project or business change?
+    - Is the page current, or an old page still indexed by Google?
+
+industries_detail:
+  healthcare:
+    label: Healthcare
+    keywords:
+      - healthcare
+      - medical group
+      - specialty clinic
+      - behavioral health
+      - hospital network
+      - ambulatory care
+      - multi-location clinic
+    likely_projects:
+      - workflow automation
+      - BI dashboards
+      - patient portal
+      - EHR integration
+      - cybersecurity
+  logistics:
+    label: Logistics & Transportation
+    keywords:
+      - logistics company
+      - trucking company
+      - freight broker
+      - warehouse distribution
+      - last mile delivery
+      - fleet operator
+      - transportation company
+    likely_projects:
+      - fleet management
+      - mobile apps
+      - dispatch automation
+      - tracking dashboards
+      - integrations
+  manufacturing:
+    label: Manufacturing
+    keywords:
+      - manufacturer
+      - industrial manufacturer
+      - food manufacturing
+      - packaging manufacturer
+      - manufacturing company
+      - industrial supplier
+    likely_projects:
+      - ERP modernization
+      - inventory systems
+      - shop-floor data
+      - reporting dashboards
+      - cloud migration
+  professional_services:
+    label: Professional Services
+    keywords:
+      - accounting firm
+      - engineering firm
+      - law firm
+      - consulting firm
+      - architecture firm
+      - professional services firm
+    likely_projects:
+      - CRM modernization
+      - client portals
+      - document workflows
+      - analytics
+      - cloud collaboration
+  education:
+    label: Education
+    keywords:
+      - private school
+      - independent school
+      - charter school
+      - school district
+      - community college
+      - university
+      - higher education
+      - education services
+      - tutoring company
+      - training academy
+      - learning center
+      - K-12
+    likely_projects:
+      - student information systems
+      - LMS modernization
+      - parent / student portals
+      - enrollment workflows
+      - cybersecurity
+      - cloud collaboration
+      - data analytics / reporting
+
+# Domains that are never "company websites"
+blocklist_domains:
+  - linkedin.com
+  - facebook.com
+  - twitter.com
+  - x.com
+  - instagram.com
+  - youtube.com
+  - indeed.com
+  - glassdoor.com
+  - ziprecruiter.com
+  - builtin.com
+  - wikipedia.org
+  - yelp.com
+  - yellowpages.com
+  - bbb.org
+  - crunchbase.com
+  - bloomberg.com
+  - zoominfo.com
+  - apollo.io
+  - signalhire.com
+  - seamless.ai
+  - rocketreach.co
+  - clearbit.com
+  - hunter.io
+  - lusha.com
+  - dnb.com
+  - chamberofcommerce.com
+  - mapquest.com
+  - google.com
+  - bing.com
+  - duckduckgo.com
+  - reddit.com
+  - quora.com
+  - medium.com
+  - forbes.com
+  - businesswire.com
+  - prnewswire.com
+  - sam.gov
+  - github.com
+  - amazon.com
+  - microsoft.com
+  - apple.com
+  - designrush.com
+  - clutch.co
+  - g2.com
+  - capterra.com
+  - mergr.com
+  - pitchbook.com
+  - usearch.com
+  - inven.ai
+  - ehealthinsurance.com
+  - healthgrades.com
+  - webmd.com
+  - zocdoc.com
+  - nih.gov
+  - cms.gov
+  - healthcare.gov
+  - nj.gov
+  - ny.gov
+  - harborcompliance.com
+  - ambetterhealth.com
+  - horizonblue.com
+  - aetna.com
+  - cigna.com
+  - unitedhealthgroup.com
+  - anthem.com
+
+  - blogspot.com
+  - wordpress.com
+  - wixsite.com
+  - weebly.com
+  - tumblr.com
+  - substack.com
+  - godaddysites.com
+  - sites.google.com
+  - sedo.com
+  - hugedomains.com
+  - godaddy.com
+  - namecheap.com
+  - square.site
+  - carrd.co
+  - linktr.ee
+  - usa.gov
+  - whitehouse.gov
+
+# Reject SERP hits whose title/snippet match these (directories, lists, tools)
+noise_title_patterns:
+  - "list of"
+  - "top \\d+"
+  - "best \\d+"
+  - "companies in"
+  - "email address"
+  - "phone number"
+  - "job search"
+  - "hiring now"
+  - "marketing agenc"
+  - "private equity"
+  - "m&a database"
+  - "find email"
+  - "lead generation"
+  - "staffing work"
+  - "directory"
+  - "yellow pages"
+  - "insurance companies"
+  - "coming soon"
+  - "under construction"
+  - "domain for sale"
+  - "parked domain"
+  - "dummy"
+  - "lorem ipsum"
+  - "blog\\b"
+  - "\\.gov"
+
+crawler:
+  request_timeout_sec: 20
+  delay_between_requests_sec: 1.2
+  user_agent: "AmericanTeamICPBot/1.0 (+research; contact: ops@americanteam.example)"
+  max_pages_to_enrich: 150
+  follow_about_paths:
+    - /about
+    - /about-us
+    - /company
+    - /who-we-are
+
+scoring:
+  min_score_to_export: 40
+  weights:
+    location_match: 30
+    industry_match: 30
+    real_company_site: 20
+    mid_market_hints: 10
+    contact_present: 10
+
+output:
+  csv: output/icp_leads_pending_verification.csv
+  json: output/icp_leads_pending_verification.json
+  verified_template: output/icp_leads_verified_template.csv
+
+# Shared team Google Sheet — one master verification queue
+# Setup: create a Google Cloud service account, enable Sheets + Drive APIs,
+# download JSON key to secrets/google_service_account.json, then share the
+# spreadsheet with that service-account email (Editor).
+google_sheets:
+  # Set true after adding secrets/google_service_account.json and sharing the sheet
+  enabled: false
+  spreadsheet_id: "1_tSxjhUXxKCgkn2JBceGNXMh_CyRy6KOfmVNRSPjprI"
+  worksheet: "ICP Leads"
+  status_worksheet: "Sync Status"
+  credentials_json: secrets/google_service_account.json
+  # merge = upsert companies, keep team's keep_in_icp / verified_* / notes
+  # replace = wipe sheet and rewrite (destroys manual review columns)
+  mode: merge
+
+# LinkedIn integration (Sales Nav CSV recommended; live scrape optional)
+linkedin:
+  enabled: false
+  default_csv: data/linkedin_sales_nav_export.csv
+  max_queries_per_industry: 4
+  max_results_per_query: 15
+  delay_between_queries_sec: 60  # 1 minute between LinkedIn searches (safer rate limit)
+  help_api_url: ""
+  li_at_cookie: ""
+  decision_maker_titles:
+    - CIO
+    - CTO
+    - IT Director
+    - VP Operations
+    - Chief Information Officer
+    - Digital Transformation
+    - Cloud Engineer
+    - Cybersecurity Manager
+    - Practice Administrator
+    - Director of Technology
+    - Director of Educational Technology
+    - Chief Technology Officer
+
+# Multi-source discovery (playbook). Each web search waits delay_between_queries_sec.
+sources:
+  delay_between_queries_sec: 60
+  web:
+    enabled: true
+  jobs:
+    enabled: true
+    max_queries_per_industry: 4
+    roles:
+      - CIO
+      - IT Director
+      - Cloud Engineer
+      - ERP specialist
+      - Salesforce admin
+      - Cybersecurity manager
+      - Data analyst
+      - IT project manager
+  news:
+    enabled: true
+    max_queries_per_industry: 4
+    press_sites:
+      - NJBIZ
+      - ROI-NJ
+      - Business Wire
+      - PR Newswire
+      - Crunchbase
+    triggers:
+      - opens new facility OR warehouse OR clinic OR office OR campus OR school
+      - acquires OR acquisition OR merger
+      - private equity OR funding OR investment
+      - expansion OR expanding OR grows OR enrollment
+      - digital transformation OR cloud migration OR ERP OR LMS
+  bids:
+    enabled: true
+    max_queries_per_industry: 3
+    portals:
+      - "site:bidnetdirect.com"
+      - "site:demandstar.com"
+      - "site:sam.gov"
+    keywords:
+      - IT services OR software development OR cloud migration
+      - cybersecurity OR managed services OR ERP
+      - digital transformation OR data analytics OR AI
+      - student information OR LMS OR education technology
+  tech:
+    enabled: true
+    max_queries_per_industry: 3
+    queries:
+      - '"powered by WordPress" OR "powered by Drupal" OR "Squarespace"'
+      - '"patient portal" OR "client portal" OR "vendor portal" OR "student portal" OR "parent portal"'
+      - '"legacy ERP" OR "ERP upgrade" OR "ERP implementation"'
+      - '"cloud migration" OR "IT modernization" OR "digital transformation"'
+      - '"learning management" OR LMS OR "student information system" OR SIS'
+  # Companies formed / registered / launched in recent years (open-web signals)
+  new_biz:
+    enabled: true
+    years: [2025, 2026]
+    max_queries_per_industry: 4
